@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Trap Tracker">
+    <meta name="theme-color" content="#2180a0">
+    <link rel="manifest" href="data:application/json,{\"name\":\"Animal Trap Tracker\",\"short_name\":\"Trap Tracker\",\"start_url\":\"/\",\"display\":\"standalone\",\"background_color\":\"#faf9f7\",\"theme_color\":\"#2180a0\",\"icons\":[{\"src\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%232180a0' width='192' height='192'/%3E%3Ctext x='50%' y='50%' font-size='100' fill='white' text-anchor='middle' dominant-baseline='central'%3E🪤%3C/text%3E%3C/svg%3E\",\"sizes\":\"192x192\",\"type\":\"image/svg+xml\",\"purpose\":\"any\"}]}">
+    <title>Animal Trap Tracker</title>
+    <style>
+        :root {
+            --color-primary: #2180a0;
+            --color-primary-hover: #1a6b85;
+            --color-surface: #faf9f7;
+            --color-text: #134252;
+            --color-text-secondary: #626c71;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-bg-success: rgba(33, 128, 141, 0.15);
+            --color-success: #208090;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-surface);
+            color: var(--color-text);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--color-text);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--color-text);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            color: var(--color-text);
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(33, 128, 141, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: rgba(94, 82, 64, 0.12);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(94, 82, 64, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .records-section {
+            background: white;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .records-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(94, 82, 64, 0.05);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: rgba(94, 82, 64, 0.02);
+        }
+
+        .animal-badge {
+            display: inline-block;
+            background: var(--color-bg-success);
+            color: var(--color-success);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .count-input {
+            width: 80px;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .btn-delete {
+            background: rgba(192, 21, 47, 0.12);
+            color: #c05535;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: rgba(192, 21, 47, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filter-controls select {
+            max-width: 200px;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .summary-item {
+            font-size: 13px;
+        }
+
+        .summary-label {
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .tab-button {
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-button.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-button:hover {
+            color: var(--color-text);
+        }
+
+        .leaderboard-row {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            padding: 16px;
+            background: white;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .leaderboard-rank {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-primary);
+            width: 40px;
+            text-align: center;
+        }
+
+        .leaderboard-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .leaderboard-stat {
+            text-align: center;
+        }
+
+        .leaderboard-stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .leaderboard-stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .photo-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .photo-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-modal.active {
+            display: flex;
+        }
+
+        .photo-modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+        }
+
+        .photo-modal-image {
+            max-width: 100%;
+            max-height: 70vh;
+            margin-bottom: 16px;
+            border-radius: 8px;
+        }
+
+        .photo-modal-close {
+            background: rgba(94, 82, 64, 0.12);
+            color: var(--color-text);
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .leaderboard-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .leaderboard-stat {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .leaderboard-stat-label {
+                margin-top: 0;
+                margin-right: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪤 Animal Trap Tracker</h1>
+        <p class="subtitle">Track and log animals trapped by species, location, and handler</p>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Total Trapped</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uniqueCount">0</div>
+                <div class="stat-label">Unique Records</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="speciesCount">0</div>
+                <div class="stat-label">Species Types</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="handlerCount">0</div>
+                <div class="stat-label">Handlers</div>
+            </div>
+        </div>
+
+        <!-- Add New Record -->
+        <div class="main-grid">
+            <div class="card">
+                <h2>Add New Capture</h2>
+                <div class="form-group">
+                    <label for="animalType">Animal Species</label>
+                    <select id="animalType">
+                        <option value="">-- Select Species --</option>
+                        <option value="Possum">Possum</option>
+                        <option value="Raccoon">Raccoon</option>
+                        <option value="Fox">Fox</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="animalName">Animal Name/ID</label>
+                    <input type="text" id="animalName" placeholder="e.g., Male #1, Tagged Animal">
+                </div>
+
+                <div class="form-group">
+                    <label for="handler">Handler Name</label>
+                    <input type="text" id="handler" placeholder="Your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location/Trap Name</label>
+                    <input type="text" id="location" placeholder="e.g., North Field, Trap A">
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <input type="text" id="notes" placeholder="Condition, observations, etc.">
+                </div>
+
+                <div class="form-group">
+                    <label for="photo">Photo</label>
+                    <input type="file" id="photo" accept="image/*" capture="environment">
+                    <small style="color: var(--color-text-secondary); display: block; margin-top: 4px;">JPG, PNG, or GIF</small>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="addRecord()">Add Capture</button>
+                    <button class="btn-secondary" onclick="clearForm()">Clear</button>
+                </div>
+            </div>
+
+            <!-- Quick Add Multiple -->
+            <div class="card">
+                <h2>Quick Tally</h2>
+                <p style="color: var(--color-text-secondary); font-size: 14px; margin-bottom: 20px;">
+                    Add multiple of the same species quickly
+                </p>
+
+                <div class="form-group">
+                    <label for="quickAnimal">Animal Species</label>
+                    <select id="quickAnimal">
+                        <option value="">-- Select Species --</option>
+                        <option value="Possum">Possum</option>
+                        <option value="Raccoon">Raccoon</option>
+                        <option value="Fox">Fox</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quickHandler">Handler</label>
+                    <input type="text" id="quickHandler" placeholder="Your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="quickCount">Count</label>
+                    <input type="number" id="quickCount" value="1" min="1">
+                </div>
+
+                <button class="btn-primary" onclick="quickTally()" style="width: 100%; margin-top: 20px;">
+                    Add Multiple
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="margin-bottom: 20px; display: flex; gap: 8px; border-bottom: 1px solid var(--color-border);">
+            <button class="tab-button active" onclick="switchTab('records')">All Records</button>
+            <button class="tab-button" onclick="switchTab('leaderboard')">Handler Leaderboard</button>
+        </div>
+
+        <!-- Records Table -->
+        <div id="recordsTab" class="records-section">
+            <div class="records-header">
+                <h2>Capture Records</h2>
+                <button class="btn-delete" onclick="confirmClearAll()">Clear All</button>
+            </div>
+
+            <div class="filter-controls">
+                <select onchange="filterBySpecies(this.value)">
+                    <option value="">All Species</option>
+                    <option value="Possum">Possum</option>
+                    <option value="Raccoon">Raccoon</option>
+                    <option value="Fox">Fox</option>
+                    <option value="Other">Other</option>
+                </select>
+                <input type="text" id="handlerFilter" placeholder="Filter by handler..." onkeyup="filterByHandler(this.value)" style="max-width: 200px;">
+            </div>
+
+            <div id="tableContainer">
+                <div class="empty-state">
+                    <p>No captures logged yet. Add your first capture above!</p>
+                </div>
+            </div>
+
+            <div id="summary" style="display: none;"></div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div id="leaderboardTab" class="records-section" style="display: none;">
+            <div class="records-header">
+                <h2>Handler Leaderboard</h2>
+            </div>
+
+            <div id="leaderboardContainer">
+                <div class="empty-state">
+                    <p>No captures logged yet. Start tracking to see the leaderboard!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Modal -->
+    <div id="photoModal" class="photo-modal">
+        <div class="photo-modal-content">
+            <img id="modalImage" class="photo-modal-image" src="">
+            <button class="photo-modal-close" onclick="closePhoto()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let records = JSON.parse(localStorage.getItem('trapRecords')) || [];
+        let currentFilter = { species: '', handler: '' };
+
+        function addRecord() {
+            const type = document.getElementById('animalType').value;
+            const name = document.getElementById('animalName').value;
+            const handler = document.getElementById('handler').value;
+            const location = document.getElementById('location').value;
+            const notes = document.getElementById('notes').value;
+            const photoFile = document.getElementById('photo').files[0];
+
+            if (!type || !handler) {
+                alert('Please select a species and enter handler name');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                type: type,
+                name: name || 'Unnamed',
+                handler: handler,
+                location: location || 'Not specified',
+                notes: notes,
+                photo: null,
+                date: new Date().toLocaleString()
+            };
+
+            if (photoFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    record.photo = e.target.result;
+                    records.push(record);
+                    saveRecords();
+                    clearForm();
+                    displayRecords();
+                    updateStats();
+                };
+                reader.readAsDataURL(photoFile);
+            } else {
+                records.push(record);
+                saveRecords();
+                clearForm();
+                displayRecords();
+                updateStats();
+            }
+        }
+
+        function quickTally() {
+            const type = document.getElementById('quickAnimal').value;
+            const handler = document.getElementById('quickHandler').value;
+            const count = parseInt(document.getElementById('quickCount').value) || 1;
+
+            if (!type || !handler) {
+                alert('Please select a species and enter handler name');
+                return;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const record = {
+                    id: Date.now() + i,
+                    type: type,
+                    name: `${type} #${i + 1}`,
+                    handler: handler,
+                    location: 'Quick Entry',
+                    notes: '',
+                    date: new Date().toLocaleString()
+                };
+                records.push(record);
+            }
+
+            saveRecords();
+            document.getElementById('quickCount').value = '1';
+            document.getElementById('quickAnimal').value = '';
+            document.getElementById('quickHandler').value = '';
+            displayRecords();
+            updateStats();
+        }
+
+        function deleteRecord(id) {
+            records = records.filter(r => r.id !== id);
+            saveRecords();
+            displayRecords();
+            updateStats();
+        }
+
+        function confirmClearAll() {
+            if (confirm('Are you sure you want to delete all records? This cannot be undone.')) {
+                records = [];
+                saveRecords();
+                displayRecords();
+                updateStats();
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('animalType').value = '';
+            document.getElementById('animalName').value = '';
+            document.getElementById('handler').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('photo').value = '';
+        }
+
+        function viewPhoto(photoData) {
+            const modal = document.getElementById('photoModal');
+            document.getElementById('modalImage').src = photoData;
+            modal.classList.add('active');
+        }
+
+        function closePhoto() {
+            document.getElementById('photoModal').classList.remove('active');
+        }
+
+        function saveRecords() {
+            localStorage.setItem('trapRecords', JSON.stringify(records));
+        }
+
+        function displayRecords() {
+            let filtered = records.filter(r => {
+                const matchSpecies = !currentFilter.species || r.type === currentFilter.species;
+                const matchHandler = !currentFilter.handler || r.handler.toLowerCase().includes(currentFilter.handler.toLowerCase());
+                return matchSpecies && matchHandler;
+            });
+
+            const container = document.getElementById('tableContainer');
+            const summary = document.getElementById('summary');
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No captures match your filters.</p></div>';
+                summary.style.display = 'none';
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Date/Time</th>
+                            <th>Species</th>
+                            <th>Name/ID</th>
+                            <th>Handler</th>
+                            <th>Location</th>
+                            <th>Notes</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filtered.forEach(record => {
+                const photoHtml = record.photo ? `<img src="${record.photo}" class="photo-preview" onclick="viewPhoto('${record.photo.replace(/'/g, "\\'")}')">` : '<small style="color: var(--color-text-secondary);">No photo</small>';
+                html += `
+                    <tr>
+                        <td>${photoHtml}</td>
+                        <td><small>${record.date}</small></td>
+                        <td><span class="animal-badge">${record.type}</span></td>
+                        <td>${record.name}</td>
+                        <td>${record.handler}</td>
+                        <td>${record.location}</td>
+                        <td><small>${record.notes}</small></td>
+                        <td><button class="btn-delete" onclick="deleteRecord(${record.id})">Delete</button></td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+
+            // Summary
+            const speciesCount = {};
+            const handlerCount = {};
+            filtered.forEach(r => {
+                speciesCount[r.type] = (speciesCount[r.type] || 0) + 1;
+                handlerCount[r.handler] = (handlerCount[r.handler] || 0) + 1;
+            });
+
+            let summaryHtml = '<h3 style="margin-bottom: 16px;">Summary</h3><div class="summary-row">';
+            Object.entries(speciesCount).forEach(([species, count]) => {
+                summaryHtml += `
+                    <div class="summary-item">
+                        <div class="summary-label">${species}</div>
+                        <div class="summary-value">${count}</div>
+                    </div>
+                `;
+            });
+            summaryHtml += '</div>';
+            summary.innerHTML = summaryHtml;
+            summary.style.display = 'block';
+        }
+
+        function filterBySpecies(value) {
+            currentFilter.species = value;
+            displayRecords();
+        }
+
+        function filterByHandler(value) {
+            currentFilter.handler = value;
+            displayRecords();
+        }
+
+        function updateStats() {
+            const totalCount = records.length;
+            const uniqueRecords = new Set(records.map(r => r.id)).size;
+            const speciesCount = new Set(records.map(r => r.type)).size;
+            const handlerCount = new Set(records.map(r => r.handler)).size;
+
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('uniqueCount').textContent = uniqueRecords;
+            document.getElementById('speciesCount').textContent = speciesCount;
+            document.getElementById('handlerCount').textContent = handlerCount;
+        }
+
+        function switchTab(tab) {
+            // Hide all tabs
+            document.getElementById('recordsTab').style.display = 'none';
+            document.getElementById('leaderboardTab').style.display = 'none';
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab and mark button active
+            if (tab === 'records') {
+                document.getElementById('recordsTab').style.display = 'block';
+                event.target.classList.add('active');
+            } else if (tab === 'leaderboard') {
+                document.getElementById('leaderboardTab').style.display = 'block';
+                event.target.classList.add('active');
+                displayLeaderboard();
+            }
+        }
+
+        function displayLeaderboard() {
+            if (records.length === 0) {
+                document.getElementById('leaderboardContainer').innerHTML = '<div class="empty-state"><p>No captures logged yet. Start tracking to see the leaderboard!</p></div>';
+                return;
+            }
+
+            // Calculate stats per handler
+            const handlerStats = {};
+            records.forEach(record => {
+                if (!handlerStats[record.handler]) {
+                    handlerStats[record.handler] = {
+                        total: 0,
+                        possum: 0,
+                        raccoon: 0,
+                        fox: 0,
+                        other: 0
+                    };
+                }
+                handlerStats[record.handler].total++;
+                handlerStats[record.handler][record.type.toLowerCase()] = (handlerStats[record.handler][record.type.toLowerCase()] || 0) + 1;
+            });
+
+            // Sort by total captures (descending)
+            const sorted = Object.entries(handlerStats).sort((a, b) => b[1].total - a[1].total);
+
+            let html = '';
+            sorted.forEach((entry, index) => {
+                const [name, stats] = entry;
+                const rank = index + 1;
+                const possum = stats.possum || 0;
+                const raccoon = stats.raccoon || 0;
+                const fox = stats.fox || 0;
+                const other = stats.other || 0;
+
+                html += `
+                    <div class="leaderboard-row">
+                        <div class="leaderboard-rank">#${rank}</div>
+                        <div class="leaderboard-name">${name}</div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-value">${stats.total}</div>
+                            <div class="leaderboard-stat-label">Total</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-value">${possum}</div>
+                            <div class="leaderboard-stat-label">Possum</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-value">${raccoon}</div>
+                            <div class="leaderboard-stat-label">Raccoon</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-value">${fox}</div>
+                            <div class="leaderboard-stat-label">Fox</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-value">${other}</div>
+                            <div class="leaderboard-stat-label">Other</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('leaderboardContainer').innerHTML = html;
+        }
+
+        // Initialize
+        displayRecords();
+        updateStats();
+
+        // Auto-backup every 5 minutes
+        setInterval(autoBackup, 5 * 60 * 1000);
+
+        function autoBackup() {
+            const backup = {
+                timestamp: new Date().toISOString(),
+                records: records
+            };
+            localStorage.setItem('trapRecordsBackup_' + new Date().getTime(), JSON.stringify(backup));
+            console.log('Auto-backup created');
+        }
+
+        function downloadBackup() {
+            const backup = {
+                timestamp: new Date().toISOString(),
+                records: records,
+                totalCount: records.length
+            };
+            const dataStr = JSON.stringify(backup, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `trap-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    if (backup.records && Array.isArray(backup.records)) {
+                        if (confirm('Import ' + backup.records.length + ' records? This will replace current data.')) {
+                            records = backup.records;
+                            saveRecords();
+                            displayRecords();
+                            updateStats();
+                            alert('Backup imported successfully!');
+                        }
+                    } else {
+                        alert('Invalid backup file format');
+                    }
+                } catch (err) {
+                    alert('Error reading backup file: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
